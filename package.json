@@ -19,7 +19,7 @@
     "url": "git://github.com/tristen/tablesort.git"
   },
   "devDependencies": {
-    "grunt": "^1.6.1",
+    "grunt": "^1.6.3",
     "grunt-cli": "^1.5.0",
     "grunt-contrib-uglify": "^5.2.1",
     "jsdom": "^26.1.0",
