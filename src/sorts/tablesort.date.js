@@ -5,7 +5,7 @@
     date = date.replace(/\-/g, '/');
     date = date.replace(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})/, '$3-$2-$1'); // format before getTime
 
-    return new Date(date).getTime() || -1;
+    return new Date(date).getTime();
   };
 
   Tablesort.extend('date', function(item) {
