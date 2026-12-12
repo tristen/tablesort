@@ -50,17 +50,17 @@
 
   // Stable sort function
   // If two elements are equal under the original sort function,
-  // then there relative order is reversed
-  var stabilize = function(sort, antiStabilize) {
+  // then their relative order is preserved.
+  // Sort functions order descending; ascending negates them.
+  var stabilize = function(sort, descending) {
     return function(a, b) {
       var unstableResult = sort(a.td, b.td);
 
       if (unstableResult === 0) {
-        if (antiStabilize) return b.index - a.index;
         return a.index - b.index;
       }
 
-      return unstableResult;
+      return descending ? unstableResult : -unstableResult;
     };
   };
 
@@ -246,15 +246,7 @@
           }
           totalRows++;
         }
-        // Before we append should we reverse the new array or not?
-        // If we reverse, the sort needs to be `anti-stable` so that
-        // the double negatives cancel out
-        if (sortOrder === 'descending') {
-          newRows.sort(stabilize(sortFunction, true));
-        } else {
-          newRows.sort(stabilize(sortFunction, false));
-          newRows.reverse();
-        }
+        newRows.sort(stabilize(sortFunction, sortOrder === 'descending'));
 
         // append rows that already exist rather than creating new ones
         for (j = 0; j < totalRows; j++) {

@@ -208,3 +208,26 @@ tape('uses custom sort attribute', function(t) {
   t.equal(tbl.rows[4].cells[0].innerHTML, 'Iron Man (Tony Stark)');
   t.end();
 })
+
+tape('keeps the order of equal rows across sorts and refresh', function(t) {
+  var name = tableTies.querySelector('th:nth-child(1)');
+  var group = tableTies.querySelector('th:nth-child(2)');
+  var event = document.createEvent('HTMLEvents');
+  event.initEvent('click', true, false);
+  var names = function() {
+    return [].map.call(tableTies.tBodies[0].rows, function(row) { return row.cells[0].innerHTML; });
+  };
+
+  name.dispatchEvent(event);
+  name.dispatchEvent(event);
+  group.dispatchEvent(event);
+  t.deepEqual(names(), ['C', 'A', 'D', 'B'], 'group ascending keeps prior name order');
+  tiesSort.refresh();
+  t.deepEqual(names(), ['C', 'A', 'D', 'B'], 'unchanged after refresh');
+
+  group.dispatchEvent(event);
+  t.deepEqual(names(), ['D', 'B', 'C', 'A'], 'group descending keeps prior name order');
+  tiesSort.refresh();
+  t.deepEqual(names(), ['D', 'B', 'C', 'A'], 'unchanged after refresh');
+  t.end();
+});

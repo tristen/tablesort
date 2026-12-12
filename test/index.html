@@ -240,6 +240,18 @@
   </tbody>
 </table>
 
+<table id='sort-ties'>
+  <thead>
+    <tr><th>Name</th><th>Group</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>A</td><td>x</td></tr>
+    <tr><td>B</td><td>y</td></tr>
+    <tr><td>C</td><td>x</td></tr>
+    <tr><td>D</td><td>y</td></tr>
+  </tbody>
+</table>
+
 <script src='tape.js'></script>
 
 <script src='../src/tablesort.js'></script>
@@ -273,6 +285,8 @@ new Tablesort(tableSortRowAuto);
 new Tablesort(tableSortColumnKeys);
 new Tablesort(tableSortDotsep);
 new Tablesort(tableSortCustomAttr, { sortAttribute: "data-realname" });
+tableTies = document.getElementById('sort-ties');
+tiesSort = new Tablesort(tableTies);
 var refresh = new Tablesort(tableRefresh);
 
 var rowCount = tableRefresh.rows.length;
