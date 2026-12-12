@@ -56,3 +56,26 @@ tape('sorts currency', function(t) {
   t.end();
 });
 
+tape('sorts scientific notation', function(t) {
+  var el = tableScientific.querySelector('th:nth-child(1)');
+  var event = document.createEvent('HTMLEvents');
+  event.initEvent('click', true, false);
+  el.dispatchEvent(event);
+
+  t.equal(tableScientific.rows[1].cells[0].innerHTML, '-1.5e+4');
+  t.equal(tableScientific.rows[2].cells[0].innerHTML, '2.5E-2');
+  t.equal(tableScientific.rows[3].cells[0].innerHTML, '5');
+  t.equal(tableScientific.rows[4].cells[0].innerHTML, '1.2E+2');
+  t.equal(tableScientific.rows[5].cells[0].innerHTML, '1e3');
+
+  event.initEvent('click', true, false);
+  el.dispatchEvent(event);
+
+  t.equal(tableScientific.rows[1].cells[0].innerHTML, '1e3');
+  t.equal(tableScientific.rows[2].cells[0].innerHTML, '1.2E+2');
+  t.equal(tableScientific.rows[3].cells[0].innerHTML, '5');
+  t.equal(tableScientific.rows[4].cells[0].innerHTML, '2.5E-2');
+  t.equal(tableScientific.rows[5].cells[0].innerHTML, '-1.5e+4');
+
+  t.end();
+});
