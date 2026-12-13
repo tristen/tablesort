@@ -231,3 +231,29 @@ tape('keeps the order of equal rows across sorts and refresh', function(t) {
   t.deepEqual(names(), ['D', 'B', 'C', 'A'], 'unchanged after refresh');
   t.end();
 });
+
+tape('sorts a logical column with rowspan headers', function(t) {
+  var table = document.createElement('table');
+  table.innerHTML = '<thead>' +
+    '<tr><th rowspan="2">Group</th><th colspan="2">Values</th></tr>' +
+    '<tr><th>One</th><th>Two</th></tr>' +
+    '</thead>' +
+    '<tbody>' +
+    '<tr><td>keep</td><td>z</td><td>1</td></tr>' +
+    '<tr><td>keep</td><td>a</td><td>2</td></tr>' +
+    '</tbody>';
+  document.body.appendChild(table);
+
+  new Tablesort(table);
+
+  var header = table.tHead.rows[1].cells[1];
+  var event = document.createEvent('HTMLEvents');
+  event.initEvent('click', true, false);
+  header.dispatchEvent(event);
+
+  t.equal(table.tBodies[0].rows[0].cells[2].innerHTML, '1');
+  t.equal(table.tBodies[0].rows[1].cells[2].innerHTML, '2');
+
+  document.body.removeChild(table);
+  t.end();
+});

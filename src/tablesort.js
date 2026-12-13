@@ -48,6 +48,67 @@
     });
   };
 
+  var getColumnIndex = function(header) {
+    var row = header.parentNode,
+        rows = row.parentNode.rows,
+        rowIndex = 0,
+        rowSpans = [],
+        column = 0,
+        i,
+        j,
+        k,
+        cell,
+        colSpan,
+        rowSpan;
+
+    while (rowIndex < rows.length && rows[rowIndex] !== row) {
+      rowIndex++;
+    }
+
+    for (i = 0; i <= rowIndex; i++) {
+      column = 0;
+
+      for (j = 0; j < rows[i].cells.length; j++) {
+        cell = rows[i].cells[j];
+
+        while (rowSpans[column] > i) {
+          column++;
+        }
+
+        if (cell === header) {
+          return column;
+        }
+
+        colSpan = cell.colSpan || 1;
+        rowSpan = cell.rowSpan === 0 ? rows.length - i : cell.rowSpan || 1;
+
+        for (k = 0; k < colSpan; k++) {
+          rowSpans[column + k] = i + rowSpan;
+        }
+
+        column += colSpan;
+      }
+    }
+
+    return header.cellIndex;
+  };
+
+  var getCellAtColumn = function(cells, column) {
+    var cell,
+        cellColumn = 0,
+        i;
+
+    for (i = 0; i < cells.length; i++) {
+      cell = cells[i];
+
+      if (column < cellColumn + (cell.colSpan || 1)) {
+        return cell;
+      }
+
+      cellColumn += cell.colSpan || 1;
+    }
+  };
+
   // Stable sort function
   // If two elements are equal under the original sort function,
   // then their relative order is preserved.
@@ -147,7 +208,7 @@
     sortTable: function(header, update) {
       var that = this,
           columnKey = header.getAttribute('data-sort-column-key'),
-          column = header.cellIndex,
+          column = getColumnIndex(header),
           sortFunction = caseInsensitiveSort,
           item = '',
           items = [],
@@ -180,7 +241,7 @@
           if(columnKey) {
             cell = getCellByKey(that.table.tBodies[0].rows[i].cells, columnKey);
           } else {
-            cell = that.table.tBodies[0].rows[i].cells[column];
+            cell = getCellAtColumn(that.table.tBodies[0].rows[i].cells, column);
           }
 
           // Treat missing cells as empty cells
@@ -235,7 +296,7 @@
             if (columnKey) {
               cell = getCellByKey(item.cells, columnKey);
             } else {
-              cell = item.cells[that.col];
+              cell = getCellAtColumn(item.cells, that.col);
             }
             // Save the index for stable sorting
             newRows.push({
