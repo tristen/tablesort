@@ -254,6 +254,19 @@
 
 <script src='tape.js'></script>
 
+<table id='sort-scientific'>
+  <thead>
+    <tr><th>Scientific notation</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>1e3</td></tr>
+    <tr><td>2.5E-2</td></tr>
+    <tr><td>-1.5e+4</td></tr>
+    <tr><td>5</td></tr>
+    <tr><td>1.2E+2</td></tr>
+  </tbody>
+</table>
+
 <script src='../src/tablesort.js'></script>
 <script src='../src/sorts/tablesort.dotsep.js'></script>
 <script src='../src/sorts/tablesort.filesize.js'></script>
@@ -270,6 +283,7 @@ tableExclude = document.getElementById('sort-exclude');
 tableDefault = document.getElementById('sort-default');
 tableRefresh = document.getElementById('sort-refresh');
 tableMulti = document.getElementById('sort-multi');
+tableScientific = document.getElementById('sort-scientific');
 tableSortRowSet = document.getElementById('sort-row-set');
 tableSortRowAuto = document.getElementById('sort-row-auto');
 tableSortColumnKeys = document.getElementById('sort-column-keys');
@@ -280,6 +294,7 @@ new Tablesort(tableDescend, { descending: true });
 new Tablesort(tableExclude);
 new Tablesort(tableDefault);
 new Tablesort(tableMulti);
+new Tablesort(tableScientific);
 new Tablesort(tableSortRowSet);
 new Tablesort(tableSortRowAuto);
 new Tablesort(tableSortColumnKeys);

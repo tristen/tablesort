@@ -1,5 +1,8 @@
 (function(){
   var cleanNumber = function(i) {
+    var exp = i.match(/([\-+]?\d*\.?\d+)[eE]([\-+]?\d+)/); // Scientific notation
+    if (exp) return exp[1] + 'e' + exp[2];
+
     return i.replace(/[^\-?0-9.]/g, '');
   },
 
@@ -16,7 +19,7 @@
   Tablesort.extend('number', function(item) {
     return item.match(/^[-+]?[£\x24Û¢´€]?\d+\s*([,\.]\d{0,2})/) || // Prefixed currency
       item.match(/^[-+]?\d+\s*([,\.]\d{0,2})?[£\x24Û¢´€]/) || // Suffixed currency
-      item.match(/^[-+]?(\d)*-?([,\.]){0,1}-?(\d)+([E,e][\-+][\d]+)?%?$/); // Number
+      item.match(/^[-+]?(\d)*-?([,\.]){0,1}-?(\d)+([eE][\-+]?[\d]+)?%?$/); // Number
   }, function(a, b) {
     a = cleanNumber(a);
     b = cleanNumber(b);
