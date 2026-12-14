@@ -21,9 +21,6 @@
     var aTime = parseDate(a);
     var bTime = parseDate(b);
 
-    // Treat unparseable values (e.g. empty cells) as -1, as parseDate did
-    // before it returned NaN for detection. parseDate itself must keep
-    // returning NaN so non-dates are not detected as dates.
     return (isNaN(bTime) ? -1 : bTime) - (isNaN(aTime) ? -1 : aTime);
   });
 }());
