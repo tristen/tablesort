@@ -1,3 +1,5 @@
+var Tablesort = require("../tablesort.js")
+
 (function(){
   var cleanNumber = function(i) {
     var exp = i.match(/([\-+]?\d*\.?\d+)[eE]([\-+]?\d+)/); // Scientific notation
