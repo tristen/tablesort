@@ -252,6 +252,29 @@
   </tbody>
 </table>
 
+<table id='sort-nondates'>
+  <thead>
+    <tr><th>Non-date values</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Cookie Monster</td></tr>
+    <tr><td>Sunday Driver</td></tr>
+    <tr><td>Monster Mash</td></tr>
+  </tbody>
+</table>
+
+<table id='sort-dates-empty'>
+  <thead>
+    <tr><th>Dates with an empty cell</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>15/06/2021</td></tr>
+    <tr><td></td></tr>
+    <tr><td>02/01/2020</td></tr>
+    <tr><td>01/01/2020</td></tr>
+  </tbody>
+</table>
+
 <script src='tape.js'></script>
 
 <table id='sort-scientific'>
@@ -302,6 +325,10 @@ new Tablesort(tableSortDotsep);
 new Tablesort(tableSortCustomAttr, { sortAttribute: "data-realname" });
 tableTies = document.getElementById('sort-ties');
 tiesSort = new Tablesort(tableTies);
+tableSortNondates = document.getElementById('sort-nondates');
+new Tablesort(tableSortNondates);
+tableSortDatesEmpty = document.getElementById('sort-dates-empty');
+new Tablesort(tableSortDatesEmpty);
 var refresh = new Tablesort(tableRefresh);
 
 var rowCount = tableRefresh.rows.length;
