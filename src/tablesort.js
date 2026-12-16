@@ -106,6 +106,7 @@
         }
       }
 
+      that.headerRow = firstRow;
       if (!firstRow) return;
 
       var onClick = function() {
@@ -227,6 +228,7 @@
           var cell;
 
           item = that.table.tBodies[i].rows[j];
+          if (item === that.headerRow) continue;
           if (item.getAttribute('data-sort-method') === 'none') {
             // keep no-sorts in separate list to be able to insert
             // them back at their original position later
