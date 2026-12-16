@@ -231,3 +231,49 @@ tape('keeps the order of equal rows across sorts and refresh', function(t) {
   t.deepEqual(names(), ['D', 'B', 'C', 'A'], 'unchanged after refresh');
   t.end();
 });
+
+tape('keeps the fallback header above sorted rows', function(t) {
+  var fallbackTable = document.createElement('table');
+  fallbackTable.innerHTML =
+    '<tr><th>Name</th></tr>' +
+    '<tr><td>Zoe</td></tr>' +
+    '<tr><td>Ada</td></tr>' +
+    '<tr><td>Mina</td></tr>';
+
+  document.body.appendChild(fallbackTable);
+  var headerRow = fallbackTable.rows[0];
+  var header = headerRow.cells[0];
+  var sort = new Tablesort(fallbackTable);
+
+  function names() {
+    return Array.from(fallbackTable.rows, function(row) { return row.textContent; });
+  }
+
+  header.focus();
+  header.click();
+  t.deepEqual(names(), ['Name', 'Ada', 'Mina', 'Zoe'], 'ascending sort keeps the header first');
+  t.equal(fallbackTable.rows[0], headerRow, 'same row stays in place');
+  t.equal(document.activeElement, header, 'focus stays on the header');
+
+  header.click();
+  t.deepEqual(names(), ['Name', 'Zoe', 'Mina', 'Ada'], 'descending sort keeps the header first');
+
+  fallbackTable.tBodies[0].insertRow().insertCell().textContent = 'Nora';
+  sort.refresh();
+  t.deepEqual(names(), ['Name', 'Zoe', 'Nora', 'Mina', 'Ada'], 'refresh keeps the header first');
+  fallbackTable.remove();
+  t.end();
+});
+
+tape('only keeps the fallback header fixed in a table with multiple bodies', function(t) {
+  var fallbackTable = document.createElement('table');
+  fallbackTable.innerHTML =
+    '<tbody><tr><th data-sort-default>Name</th></tr><tr><td>Mina</td></tr><tr><td>Ada</td></tr></tbody>' +
+    '<tbody><tr><td>Zoe</td></tr><tr><td>Nora</td></tr></tbody>';
+
+  new Tablesort(fallbackTable);
+
+  var bodies = Array.from(fallbackTable.tBodies, function(body) { return body.textContent; });
+  t.deepEqual(bodies, ['NameAdaMina', 'NoraZoe'], 'default sort reorders every body independently');
+  t.end();
+});
