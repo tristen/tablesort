@@ -178,10 +178,13 @@
       if (!sortMethod) {
         var cell;
         while (items.length < 3 && i < that.table.tBodies[0].rows.length) {
-          if(columnKey) {
-            cell = getCellByKey(that.table.tBodies[0].rows[i].cells, columnKey);
+          var row = that.table.tBodies[0].rows[i++];
+          if (row.getAttribute('data-sort-method') === 'none') continue;
+
+          if (columnKey) {
+            cell = getCellByKey(row.cells, columnKey);
           } else {
-            cell = that.table.tBodies[0].rows[i].cells[column];
+            cell = row.cells[column];
           }
 
           // Treat missing cells as empty cells
@@ -192,8 +195,6 @@
           if (item.length > 0) {
             items.push(item);
           }
-
-          i++;
         }
 
         if (!items) return;
