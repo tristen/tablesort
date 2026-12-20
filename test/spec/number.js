@@ -79,3 +79,17 @@ tape('sorts scientific notation', function(t) {
 
   t.end();
 });
+
+tape('ignores fixed rows when detecting a numeric column', function(t) {
+  var grid = document.createElement('table');
+  grid.innerHTML = '<thead><tr><th>Count</th></tr></thead>' +
+    '<tbody><tr data-sort-method="none"><td>Totals</td></tr>' +
+    '<tr><td>10</td></tr><tr><td>2</td></tr></tbody>';
+  new Tablesort(grid);
+  grid.querySelector('th').click();
+
+  t.equal(grid.rows[1].cells[0].textContent, 'Totals');
+  t.equal(grid.rows[2].cells[0].textContent, '2');
+  t.equal(grid.rows[3].cells[0].textContent, '10');
+  t.end();
+});
