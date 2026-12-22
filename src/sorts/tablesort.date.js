@@ -2,8 +2,14 @@
 // Years can be 4 digits. Days and Months can be 1 or 2 digits.
 (function(){
   var parseDate = function(date) {
+    date = date.trim();
+    // Keep ISO date-only values intact before converting day-first dates.
+    if (/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+      return new Date(date).getTime();
+    }
+
     date = date.replace(/\-/g, '/');
-    date = date.replace(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})/, '$3-$2-$1'); // format before getTime
+    date = date.replace(/(^|[^\d])(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})/, '$1$4-$3-$2'); // format before getTime
 
     return new Date(date).getTime();
   };
