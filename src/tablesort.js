@@ -48,6 +48,26 @@
     });
   };
 
+  var highlightColumn = function(table, header, columnKey, className) {
+    for (var i = 0; i < table.rows.length; i++) {
+      var row = table.rows[i];
+      if (row !== header.parentNode && row.parentNode.tagName !== 'TBODY') continue;
+
+      var active = header;
+      if (row !== header.parentNode) {
+        active = columnKey ? getCellByKey(row.cells, columnKey) : row.cells[header.cellIndex];
+      }
+
+      for (var j = 0; j < row.cells.length; j++) {
+        if (row.cells[j] === active) {
+          row.cells[j].classList.add(className);
+        } else {
+          row.cells[j].classList.remove(className);
+        }
+      }
+    }
+  };
+
   // Stable sort function
   // If two elements are equal under the original sort function,
   // then their relative order is preserved.
@@ -170,6 +190,10 @@
         }
 
         header.setAttribute('aria-sort', sortOrder);
+      }
+
+      if (that.options.sortColumnClass) {
+        highlightColumn(that.table, header, columnKey, that.options.sortColumnClass);
       }
 
       if (that.table.rows.length < 2) return;

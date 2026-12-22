@@ -42,6 +42,20 @@ tablesort(el, options);
 Add the styling from [tablesort.css](tablesort.css) file to your CSS or roll with your own.
 
 
+### Highlighting the sorted column
+
+Set `sortColumnClass` to a CSS class name to mark the active sort header and its cells in the table body. For example:
+
+```js
+new Tablesort(document.getElementById('table-id'), { sortColumnClass: 'sorted-column' });
+```
+
+```css
+.sorted-column { background-color: #e6f0ff; }
+```
+
+The class moves when another column is sorted and is also applied to new rows when `refresh()` is called.
+
 ### Extending Tablesort
 
 If you require a sort operation that does not exist
