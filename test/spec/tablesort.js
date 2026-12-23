@@ -306,3 +306,23 @@ tape('applies the configured class to the active sort column', function(t) {
   tbl.remove();
   t.end();
 });
+
+tape('keeps nested table highlights independent of the outer table', function(t) {
+  var tbl = document.createElement('table');
+  tbl.innerHTML = '<tbody><tr><th data-sort-default>Name</th><th>Score</th></tr>' +
+    '<tr><td>Ada<table><thead><tr><th data-sort-default>Nested</th></tr></thead>' +
+    '<tbody><tr><td>Value</td></tr></tbody></table></td><td>2</td></tr>' +
+    '<tr><td>Mina</td><td>1</td></tr></tbody>';
+  document.body.appendChild(tbl);
+  var inner = tbl.querySelector('table');
+  new Tablesort(inner, { sortColumnClass: 'sorted-column' });
+  new Tablesort(tbl, { sortColumnClass: 'sorted-column' });
+
+  tbl.rows[0].cells[1].click();
+  t.equal(tbl.rows[0].cells[0].classList.contains('sorted-column'), false, 'old fallback header loses the class');
+  t.equal(tbl.rows[0].cells[1].classList.contains('sorted-column'), true, 'new fallback header gets the class');
+  t.equal(inner.tHead.rows[0].cells[0].classList.contains('sorted-column'), true, 'nested header keeps its class');
+  t.equal(inner.tBodies[0].rows[0].cells[0].classList.contains('sorted-column'), true, 'nested body cell keeps its class');
+  tbl.remove();
+  t.end();
+});

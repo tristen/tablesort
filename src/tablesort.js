@@ -49,23 +49,17 @@
   };
 
   var highlightColumn = function(table, header, columnKey, className) {
-    for (var i = 0; i < table.rows.length; i++) {
-      var row = table.rows[i];
-      if (row !== header.parentNode && row.parentNode.tagName !== 'TBODY') continue;
-
-      var active = header;
-      if (row !== header.parentNode) {
-        active = columnKey ? getCellByKey(row.cells, columnKey) : row.cells[header.cellIndex];
-      }
-
-      for (var j = 0; j < row.cells.length; j++) {
-        if (row.cells[j] === active) {
-          row.cells[j].classList.add(className);
-        } else {
-          row.cells[j].classList.remove(className);
-        }
-      }
-    }
+    [].slice.call(table.getElementsByClassName(className)).forEach(function(cell) {
+      if (cell.matches('td, th') && cell.closest('table') === table) cell.classList.remove(className);
+    });
+    header.classList.add(className);
+    [].forEach.call(table.tBodies, function(body) {
+      [].forEach.call(body.rows, function(row) {
+        if (row === header.parentNode) return;
+        var cell = columnKey ? getCellByKey(row.cells, columnKey) : row.cells[header.cellIndex];
+        if (cell) cell.classList.add(className);
+      });
+    });
   };
 
   // Stable sort function
