@@ -277,3 +277,52 @@ tape('only keeps the fallback header fixed in a table with multiple bodies', fun
   t.deepEqual(bodies, ['NameAdaMina', 'NoraZoe'], 'default sort reorders every body independently');
   t.end();
 });
+
+tape('applies the configured class to the active sort column', function(t) {
+  var tbl = document.createElement('table');
+  tbl.innerHTML = '<thead><tr><th data-sort-default>Name</th><th data-sort-column-key="score">Score</th></tr></thead>' +
+    '<tbody><tr><td>Ada</td><td data-sort-column-key="score">2</td></tr>' +
+    '<tr><td colspan="2">Zoë</td><td data-sort-column-key="score">1</td></tr></tbody>' +
+    '<tbody><tr><td>Mina</td><td data-sort-column-key="score">3</td></tr></tbody>';
+  document.body.appendChild(tbl);
+  var sort = new Tablesort(tbl, { sortColumnClass: 'sorted-column' });
+  var active = function() {
+    return Array.from(tbl.querySelectorAll('.sorted-column'), function(cell) { return cell.textContent; });
+  };
+
+  t.deepEqual(active(), ['Name', 'Ada', 'Zoë', 'Mina'], 'default sort highlights the first column');
+  tbl.tHead.rows[0].cells[1].click();
+  t.deepEqual(active(), ['Score', '1', '2', '3'], 'column keys highlight cells in every body');
+  tbl.tHead.rows[0].cells[1].click();
+  t.deepEqual(active(), ['Score', '2', '1', '3'], 'direction changes keep the active column');
+  var row = tbl.tBodies[0].insertRow();
+  row.insertCell().textContent = 'New';
+  row.insertCell().setAttribute('data-sort-column-key', 'score');
+  row.cells[1].textContent = '4';
+  sort.refresh();
+  t.deepEqual(active(), ['Score', '4', '2', '1', '3'], 'refresh applies the class to new rows');
+  tbl.tHead.rows[0].cells[0].click();
+  t.deepEqual(active(), ['Name', 'Ada', 'New', 'Zoë', 'Mina'], 'old cells lose the active class');
+  tbl.remove();
+  t.end();
+});
+
+tape('keeps nested table highlights independent of the outer table', function(t) {
+  var tbl = document.createElement('table');
+  tbl.innerHTML = '<tbody><tr><th data-sort-default>Name</th><th>Score</th></tr>' +
+    '<tr><td>Ada<table><thead><tr><th data-sort-default>Nested</th></tr></thead>' +
+    '<tbody><tr><td>Value</td></tr></tbody></table></td><td>2</td></tr>' +
+    '<tr><td>Mina</td><td>1</td></tr></tbody>';
+  document.body.appendChild(tbl);
+  var inner = tbl.querySelector('table');
+  new Tablesort(inner, { sortColumnClass: 'sorted-column' });
+  new Tablesort(tbl, { sortColumnClass: 'sorted-column' });
+
+  tbl.rows[0].cells[1].click();
+  t.equal(tbl.rows[0].cells[0].classList.contains('sorted-column'), false, 'old fallback header loses the class');
+  t.equal(tbl.rows[0].cells[1].classList.contains('sorted-column'), true, 'new fallback header gets the class');
+  t.equal(inner.tHead.rows[0].cells[0].classList.contains('sorted-column'), true, 'nested header keeps its class');
+  t.equal(inner.tBodies[0].rows[0].cells[0].classList.contains('sorted-column'), true, 'nested body cell keeps its class');
+  tbl.remove();
+  t.end();
+});

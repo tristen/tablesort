@@ -48,6 +48,20 @@
     });
   };
 
+  var highlightColumn = function(table, header, columnKey, className) {
+    [].slice.call(table.getElementsByClassName(className)).forEach(function(cell) {
+      if (cell.matches('td, th') && cell.closest('table') === table) cell.classList.remove(className);
+    });
+    header.classList.add(className);
+    [].forEach.call(table.tBodies, function(body) {
+      [].forEach.call(body.rows, function(row) {
+        if (row === header.parentNode) return;
+        var cell = columnKey ? getCellByKey(row.cells, columnKey) : row.cells[header.cellIndex];
+        if (cell) cell.classList.add(className);
+      });
+    });
+  };
+
   // Stable sort function
   // If two elements are equal under the original sort function,
   // then their relative order is preserved.
@@ -170,6 +184,10 @@
         }
 
         header.setAttribute('aria-sort', sortOrder);
+      }
+
+      if (that.options.sortColumnClass) {
+        highlightColumn(that.table, header, columnKey, that.options.sortColumnClass);
       }
 
       if (that.table.rows.length < 2) return;
