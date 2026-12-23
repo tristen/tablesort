@@ -24,11 +24,14 @@
   };
 
   var getInnerText = function(el,options) {
-    return el.getAttribute(options.sortAttribute || 'data-sort') || el.textContent || el.innerText || '';
+    return el.getAttribute(options.sortAttribute || 'data-sort') || el.textContent || el.innerText || ''; // TODO: Based on MDN's advice re: hidden text and <script>/<style> elements, I think `innerText` should be preferred over `.textContent`: https://developer.mozilla.org/en-US/docs/Web/API/Node/textContent#differences_from_innertext
   };
 
   // Default sort method if no better sort method is found
   var caseInsensitiveSort = function(a, b) {
+
+    
+    
     a = a.trim().toLowerCase();
     b = b.trim().toLowerCase();
 
@@ -46,7 +49,7 @@
 
   // Stable sort function
   // If two elements are equal under the original sort function,
-  // then there relative order is reversed
+  // then their relative order is reversed
   var stabilize = function(sort, antiStabilize) {
     return function(a, b) {
       var unstableResult = sort(a.td, b.td);
@@ -133,18 +136,56 @@
       }
     },
 
-    sortTable: function(header, update) {
-      var that = this,
-          columnKey = header.getAttribute('data-sort-column-key'),
-          column = header.cellIndex,
-          sortFunction = caseInsensitiveSort,
-          item = '',
-          items = [],
-          i = that.thead ? 0 : 1,
-          sortMethod = header.getAttribute('data-sort-method'),
-          sortOrder = header.getAttribute('aria-sort');
+    inferSortMethod(sampleSize, column, columnKey) {
 
-      that.table.dispatchEvent(createEvent('beforeSort', { header: header, update: update }));
+        function* allTBodyRows() {
+            for (const tBody of this.table.tBodies) {
+              yield* tBody.rows;
+            }
+        }
+      
+        const sampleItems = []; // String[]
+
+        for (const tr of allTBodyRows(this.table)) {
+          const cell = columnKey ? getCellByKey(tr.cells, columnKey) : tr.cells[column];
+          const item = cell ? getInnerText(cell,that.options).trim() : '';
+          if (item && sampleItems.push(item) >= sampleSize) break; // `Array.push()` returns the Array's new length, btw.
+        }
+      
+        while (sampleItems.length < sampleSize && i < that.table.tBodies[0].rows.length) {
+
+
+          
+
+          if (item.length > 0) {
+            items.push(item);
+          }
+
+          i++;
+        }
+
+        if (items.length < 2) {
+          that.table.dispatchEvent(createEvent('sortCanceled', { header, update, reason: 'tooFewSortableItems' }));
+          return;
+        }
+    },
+
+    sortTable: function(header, update) {
+      // `header` is a <td> or <th> : HTMLTableCellElement
+      // `update` is either true, false, or undefined.
+      var that = this,
+          sortFunction = caseInsensitiveSort,
+          item  = '',
+          items = [], // Array of 
+          i     = that.thead ? 0 : 1, // If <thead> is present, then 
+
+          column             = header.cellIndex, // TODO: This isn't robust w.r.t. rowspan="" and colspan=""
+          columnKey          = header.getAttribute('data-sort-column-key'),
+          sortMethod         = header.getAttribute('data-sort-method'), // The name of the sort comparison function to use; these are defined by calls to `TableSort.extend()`.
+          sortMethodInferred = header.getAttribute('data-sort-method-inferred'),
+          sortOrder          = header.getAttribute('aria-sort'); // Will be "ascending" or "descending" or null.
+
+      that.table.dispatchEvent(createEvent('beforeSort', { header, update }));
 
       // If updating an existing sort, direction should remain unchanged.
       if (!update) {
@@ -159,49 +200,28 @@
         header.setAttribute('aria-sort', sortOrder);
       }
 
-      if( that.table.rows.length < 2 ) {
-        that.table.dispatchEvent(createEvent('sortCanceled', { header: header, update: update }));
+      if (that.table.rows.length < 2) {
+        that.table.dispatchEvent(createEvent('sortCanceled', { header, update, reason: 'tooFewRows' }));
         return;
       }
 
-      // If we force a sort method, it is not necessary to check rows
+      // If the `data-sort-method` is not set, then we pick a sortFunction that seems valid for all non-empty cells in the column (or a subset thereof); this is done with the `pattern` RegExp property.
+      // e.g. If all cells' .textContent contain numeric values (as text) *and* if the `tablesort.number.js` is also loaded, then its regex will succeed for all rows.
+      // TODO: This can be significantly optimized; for example: after matching a sortOption, memoize it by storing it in <th data-sort-method-inferred="">
       if (!sortMethod) {
-        var cell;
-        while (items.length < 3 && i < that.table.tBodies[0].rows.length) {
-          if(columnKey) {
-            cell = getCellByKey(that.table.tBodies[0].rows[i].cells, columnKey);
-          } else {
-            cell = that.table.tBodies[0].rows[i].cells[column];
-          }
 
-          // Treat missing cells as empty cells
-          item = cell ? getInnerText(cell,that.options) : "";
-
-          item = item.trim();
-
-          if (item.length > 0) {
-            items.push(item);
-          }
-
-          i++;
-        }
-
-        if (!items) {
-          that.table.dispatchEvent(createEvent('sortCanceled', { header: header, update: update }));
-          return;
-        }
       }
 
       for (i = 0; i < sortOptions.length; i++) {
-        item = sortOptions[i];
+        const opt = sortOptions[i];
 
         if (sortMethod) {
-          if (item.name === sortMethod) {
-            sortFunction = item.sort;
+          if (opt.name === sortMethod) {
+            sortFunction = opt.sort;
             break;
           }
-        } else if (items.every(item.pattern)) {
-          sortFunction = item.sort;
+        } else if (items.every(opt.pattern)) {
+          sortFunction = opt.sort;
           break;
         }
       }
@@ -244,9 +264,9 @@
         // If we reverse, the sort needs to be `anti-stable` so that
         // the double negatives cancel out
         if (sortOrder === 'descending') {
-          newRows.sort(stabilize(sortFunction, true));
+          newRows.sort(stabilize(sortFunction, /*antiStabilize:*/ true));
         } else {
-          newRows.sort(stabilize(sortFunction, false));
+          newRows.sort(stabilize(sortFunction, /*antiStabilize:*/ false));
           newRows.reverse();
         }
 
@@ -265,7 +285,7 @@
         }
       }
 
-      that.table.dispatchEvent(createEvent('afterSort', { header: header, update: update }));
+      that.table.dispatchEvent(createEvent('afterSort', { header, update }));
     },
 
     refresh: function() {
