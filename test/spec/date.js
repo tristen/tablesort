@@ -75,3 +75,33 @@ tape('sorts a date column with an empty cell', function(t) {
   t.end();
 });
 
+
+tape('sorts ISO dates alongside day-first dates with surrounding whitespace', function(t) {
+  var dates = document.createElement('table');
+  dates.innerHTML =
+    '<thead><tr><th>Date</th></tr></thead><tbody>' +
+    '<tr><td> 2024-12-01 </td></tr>' +
+    '<tr><td> 25/06/2024 </td></tr>' +
+    '<tr><td> 2024-01-02 </td></tr></tbody>';
+  document.body.appendChild(dates);
+  new Tablesort(dates);
+
+  var el = dates.querySelector('th');
+  var event = document.createEvent('HTMLEvents');
+  event.initEvent('click', true, false);
+  el.dispatchEvent(event);
+
+  t.equal(dates.rows[1].cells[0].textContent.trim(), '2024-01-02');
+  t.equal(dates.rows[2].cells[0].textContent.trim(), '25/06/2024');
+  t.equal(dates.rows[3].cells[0].textContent.trim(), '2024-12-01');
+
+  event.initEvent('click', true, false);
+  el.dispatchEvent(event);
+
+  t.equal(dates.rows[1].cells[0].textContent.trim(), '2024-12-01');
+  t.equal(dates.rows[2].cells[0].textContent.trim(), '25/06/2024');
+  t.equal(dates.rows[3].cells[0].textContent.trim(), '2024-01-02');
+
+  document.body.removeChild(dates);
+  t.end();
+});
