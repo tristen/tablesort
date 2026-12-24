@@ -326,3 +326,10 @@ tape('keeps nested table highlights independent of the outer table', function(t)
   tbl.remove();
   t.end();
 });
+
+tape('throws distinct errors for missing and non-table elements', function(t) {
+  t.throws(function() { new Tablesort(null); }, /null or undefined/, 'null throws missing element error');
+  t.throws(function() { new Tablesort(undefined); }, /null or undefined/, 'undefined throws missing element error');
+  t.throws(function() { new Tablesort(document.createElement('div')); }, /^Error: Element must be a table$/, 'non-table element throws table error');
+  t.end();
+});
