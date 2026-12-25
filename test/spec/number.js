@@ -93,3 +93,18 @@ tape('ignores fixed rows when detecting a numeric column', function(t) {
   t.equal(grid.rows[3].cells[0].textContent, '10');
   t.end();
 });
+
+tape('detects whole amounts with a currency prefix', function(t) {
+  var grid = document.createElement('table');
+  grid.innerHTML = '<thead><tr><th>Price</th></tr></thead>' +
+    '<tbody><tr><td>$10</td></tr><tr><td>$2</td></tr><tr><td>$25</td></tr></tbody>';
+  new Tablesort(grid);
+  var header = grid.querySelector('th');
+  header.click();
+  t.equal(grid.rows[1].cells[0].textContent, '$2');
+  t.equal(grid.rows[2].cells[0].textContent, '$10');
+  header.click();
+  t.equal(grid.rows[1].cells[0].textContent, '$25');
+  t.equal(grid.rows[3].cells[0].textContent, '$2');
+  t.end();
+});
