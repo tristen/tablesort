@@ -326,3 +326,63 @@ tape('keeps nested table highlights independent of the outer table', function(t)
   tbl.remove();
   t.end();
 });
+
+tape('sortEmpty last keeps empty values in order across sorts and refresh', function(t) {
+  var tbl = document.createElement('table');
+  tbl.innerHTML = '<thead><tr><th>Name</th><th>Score</th></tr></thead><tbody>' +
+    '<tr><td>A</td><td> </td></tr>' +
+    '<tr data-sort-method="none"><td>B</td><td>Fixed</td></tr>' +
+    '<tr><td>C</td><td>10</td></tr>' +
+    '<tr><td>D</td><td data-sort="">Unknown</td></tr>' +
+    '<tr><td>E</td><td>2</td></tr>' +
+    '<tr><td>F</td></tr>' +
+    '<tr><td>G</td><td>0</td></tr></tbody>';
+  var sort = new Tablesort(tbl, { sortEmpty: 'last' });
+  var header = tbl.tHead.rows[0].cells[1];
+  var body = tbl.tBodies[0];
+  function names() {
+    return Array.prototype.map.call(body.rows, function(row) {
+      return row.cells[0].textContent;
+    }).join('');
+  }
+
+  header.click();
+  t.equal(names(), 'GBECADF', 'numeric order with zero, a fixed row and three empty values');
+  header.click();
+  t.equal(names(), 'CBEGADF', 'descending order keeps the same empty rows last');
+  body.insertRow().innerHTML = '<td>H</td><td>5</td>';
+  sort.refresh();
+  t.equal(names(), 'CBHEGADF', 'new values go before the empty rows on refresh');
+  t.end();
+});
+
+tape('sortEmpty first uses the sort key and applies to each body separately', function(t) {
+  var tbl = document.createElement('table');
+  tbl.innerHTML = '<thead><tr><th data-sort-default data-sort-column-key="k">Value</th></tr></thead>' +
+    '<tbody><tr><td data-sort-column-key="k">A</td></tr>' +
+    '<tr><td data-sort-column-key="k" data-value="">B</td></tr>' +
+    '<tr><td data-sort-column-key="k">C</td></tr></tbody>' +
+    '<tbody><tr><td data-sort-column-key="k">D</td></tr>' +
+    '<tr><td>E</td></tr></tbody>';
+
+  new Tablesort(tbl, { sortEmpty: 'first', sortAttribute: 'data-value', descending: true });
+  t.equal(tbl.tBodies[0].textContent, 'BCA', 'uses the empty custom attribute on initial sort');
+  t.equal(tbl.tBodies[1].textContent, 'ED', 'a missing column key counts as empty');
+  tbl.tHead.rows[0].cells[0].click();
+  t.equal(tbl.tBodies[0].textContent, 'BAC', 'ascending keeps empty values first');
+  t.equal(tbl.tBodies[1].textContent, 'ED', 'the second body stays independent');
+  t.end();
+});
+
+tape('empty values still follow the comparator by default', function(t) {
+  var tbl = document.createElement('table');
+  tbl.innerHTML = '<thead><tr><th>Value</th></tr></thead>' +
+    '<tbody><tr><td>Alpha</td></tr><tr><td></td></tr></tbody>';
+  new Tablesort(tbl);
+  var header = tbl.tHead.rows[0].cells[0];
+  header.click();
+  t.equal(tbl.rows[1].textContent, '');
+  header.click();
+  t.equal(tbl.rows[2].textContent, '');
+  t.end();
+});

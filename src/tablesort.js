@@ -169,6 +169,7 @@
           i = that.thead ? 0 : 1,
           sortMethod = header.getAttribute('data-sort-method'),
           sortReverse = header.hasAttribute('data-sort-reverse'),
+          sortEmpty = that.options.sortEmpty,
           sortOrder = header.getAttribute('aria-sort');
 
       that.table.dispatchEvent(createEvent('beforeSort'));
@@ -236,6 +237,7 @@
 
       for (i = 0; i < that.table.tBodies.length; i++) {
         var newRows = [],
+            emptyRows = sortEmpty === 'first' || sortEmpty === 'last' ? [] : null,
             noSorts = {},
             j,
             totalRows = 0,
@@ -258,16 +260,28 @@
             } else {
               cell = item.cells[that.col];
             }
-            // Save the index for stable sorting
-            newRows.push({
+            var entry = {
               tr: item,
-              td: cell ? getInnerText(cell,that.options) : '',
+              td: cell ? getInnerText(cell, that.options) : '',
               index: totalRows
-            });
+            };
+
+            // Keep empty keys in input order and out of type-specific comparators.
+            if (emptyRows && !entry.td.trim()) {
+              emptyRows.push(entry);
+            } else {
+              newRows.push(entry);
+            }
           }
           totalRows++;
         }
         newRows.sort(stabilize(sortFunction, sortOrder === 'descending'));
+
+        // Merge before restoring fixed rows so their positions don't change.
+        if (emptyRows && emptyRows.length) {
+          newRows = sortEmpty === 'first' ?
+            emptyRows.concat(newRows) : newRows.concat(emptyRows);
+        }
 
         // append rows that already exist rather than creating new ones
         for (j = 0; j < totalRows; j++) {

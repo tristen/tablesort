@@ -42,6 +42,16 @@ tablesort(el, options);
 Add the styling from [tablesort.css](tablesort.css) file to your CSS or roll with your own.
 
 
+### Sorting empty cells
+
+Set `sortEmpty` to `'first'` or `'last'` to keep empty values at the top or bottom of each table body in both sort directions.
+
+```js
+new Tablesort(document.getElementById('table-id'), { sortEmpty: 'last' });
+```
+
+A missing cell or a sort value containing only whitespace counts as empty. This includes an empty `data-sort` value even if the cell displays text. Empty rows keep their relative order. Omit `sortEmpty` to let the sort method compare empty values as usual.
+
 ### Highlighting the sorted column
 
 Set `sortColumnClass` to a CSS class name to mark the active sort header and its cells in the table body. For example:
