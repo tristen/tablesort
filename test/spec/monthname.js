@@ -26,3 +26,16 @@ tape('sorts monthname', function(t) {
   t.end();
 });
 
+tape('sorts month names regardless of case', function(t) {
+  var months = document.createElement('table');
+  months.innerHTML = '<thead><tr><th>Month</th></tr></thead>' +
+    '<tbody><tr><td>december</td></tr><tr><td>JANUARY</td></tr><tr><td>May</td></tr></tbody>';
+  new Tablesort(months);
+  months.querySelector('th').click();
+
+  t.equal(months.rows[1].cells[0].textContent, 'JANUARY');
+  t.equal(months.rows[2].cells[0].textContent, 'May');
+  t.equal(months.rows[3].cells[0].textContent, 'december');
+  t.end();
+});
+
