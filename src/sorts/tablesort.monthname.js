@@ -6,6 +6,6 @@
       item.search(/(January|February|March|April|May|June|July|August|September|October|November|December)/i) !== -1
     );
   }, function(a, b) {
-    return monthNames.indexOf(b.toLowerCase()) - monthNames.indexOf(a.toLowerCase());
+    return monthNames.indexOf(b.trim().toLowerCase()) - monthNames.indexOf(a.trim().toLowerCase());
   });
 }());
