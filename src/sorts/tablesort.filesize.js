@@ -47,7 +47,10 @@
   // Ex. filesize2num('123 KB') -> 123000
   // Ex. filesize2num('123 KiB') -> 125952
   filesize2num = function(filesize) {
-    var matches = filesize.match(/^(\d+(\.\d+)?) ?((K|M|G|T|P|E|Z|Y|B$)i?B?)$/i);
+    var matches = filesize.trim().match(/^(\d+(\.\d+)?) ?((K|M|G|T|P|E|Z|Y|B$)i?B?)$/i);
+
+    // Sort cells that are empty or not a size, e.g. '-', below all sizes
+    if (!matches) return -1;
 
     var num  = parseFloat(cleanNumber(matches[1])),
       suffix = matches[3];
