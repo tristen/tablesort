@@ -1,5 +1,6 @@
 // Basic dates in dd/mm/yy or dd-mm-yy format.
 // Years can be 4 digits. Days and Months can be 1 or 2 digits.
+// Two-digit years 00-49 map to 2000-2049 and 50-99 to 1950-1999.
 (function(){
   var parseDate = function(date) {
     date = date.trim();
@@ -9,7 +10,12 @@
     }
 
     date = date.replace(/\-/g, '/');
-    date = date.replace(/(^|[^\d])(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})/, '$1$4-$3-$2'); // format before getTime
+    date = date.replace(/(^|[^\d])(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})/, function(match, prefix, day, month, year) {
+      if (year.length === 2) {
+        return prefix + (year < 50 ? '20' : '19') + year + '/' + month + '/' + day;
+      }
+      return prefix + year + '-' + month + '-' + day;
+    });
 
     return new Date(date).getTime();
   };
