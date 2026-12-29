@@ -349,3 +349,10 @@ tape('beforeSort can cancel a column change', function(t) {
   t.equal(tbl.rows[1].cells[0].textContent, 'Zoe', 'next sort starts ascending');
   t.end();
 });
+
+tape('throws distinct errors for missing and non-table elements', function(t) {
+  t.throws(function() { new Tablesort(null); }, /null or undefined/, 'null throws missing element error');
+  t.throws(function() { new Tablesort(undefined); }, /null or undefined/, 'undefined throws missing element error');
+  t.throws(function() { new Tablesort(document.createElement('div')); }, /^Error: Element must be a table$/, 'non-table element throws table error');
+  t.end();
+});

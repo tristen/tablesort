@@ -2,6 +2,9 @@
   function Tablesort(el, options) {
     if (!(this instanceof Tablesort)) return new Tablesort(el, options);
 
+    if (el === null || el === undefined) {
+      throw new Error('Element must not be null or undefined');
+    }
     if (!el || el.tagName !== 'TABLE') {
       throw new Error('Element must be a table');
     }
