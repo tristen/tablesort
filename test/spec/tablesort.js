@@ -386,3 +386,33 @@ tape('empty values still follow the comparator by default', function(t) {
   t.equal(tbl.rows[2].textContent, '');
   t.end();
 });
+  
+tape('beforeSort can cancel a column change', function(t) {
+  var tbl = document.createElement('table');
+  tbl.innerHTML = '<thead><tr><th data-sort-default>Name</th><th>Rank</th></tr></thead>' +
+    '<tbody><tr><td>Ada</td><td>2</td></tr><tr><td>Zoe</td><td>1</td></tr></tbody>';
+  var sort = new Tablesort(tbl);
+  var headers = tbl.tHead.rows[0].cells;
+  var after = 0;
+  tbl.addEventListener('afterSort', function() { after++; });
+  tbl.addEventListener('beforeSort', function(e) { e.preventDefault(); }, { once: true });
+
+  headers[1].click();
+  t.equal(after, 0, 'canceled sort skips afterSort');
+  t.equal(sort.current, headers[0], 'original column stays active');
+  t.equal(headers[0].getAttribute('aria-sort'), 'ascending', 'original direction stays set');
+  t.equal(headers[1].hasAttribute('aria-sort'), false, 'new column has no direction');
+  t.equal(tbl.rows[1].cells[0].textContent, 'Ada', 'rows stay in place');
+
+  headers[1].click();
+  t.equal(after, 1, 'next sort fires afterSort');
+  t.equal(tbl.rows[1].cells[0].textContent, 'Zoe', 'next sort starts ascending');
+  t.end();
+});
+
+tape('throws distinct errors for missing and non-table elements', function(t) {
+  t.throws(function() { new Tablesort(null); }, /null or undefined/, 'null throws missing element error');
+  t.throws(function() { new Tablesort(undefined); }, /null or undefined/, 'undefined throws missing element error');
+  t.throws(function() { new Tablesort(document.createElement('div')); }, /^Error: Element must be a table$/, 'non-table element throws table error');
+  t.end();
+});

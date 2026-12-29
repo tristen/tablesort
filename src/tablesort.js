@@ -2,6 +2,9 @@
   function Tablesort(el, options) {
     if (!(this instanceof Tablesort)) return new Tablesort(el, options);
 
+    if (el === null || el === undefined) {
+      throw new Error('Element must not be null or undefined');
+    }
     if (!el || el.tagName !== 'TABLE') {
       throw new Error('Element must be a table');
     }
@@ -11,13 +14,14 @@
   var sortOptions = [];
 
   var createEvent = function(name) {
-    var evt;
+    var evt,
+        cancelable = name === 'beforeSort';
 
     if (!window.CustomEvent || typeof window.CustomEvent !== 'function') {
       evt = document.createEvent('CustomEvent');
-      evt.initCustomEvent(name, false, false, undefined);
+      evt.initCustomEvent(name, false, cancelable, undefined);
     } else {
-      evt = new CustomEvent(name);
+      evt = new CustomEvent(name, { cancelable: cancelable });
     }
 
     return evt;
@@ -124,11 +128,6 @@
       if (!firstRow) return;
 
       var onClick = function() {
-        if (that.current && that.current !== this) {
-          that.current.removeAttribute('aria-sort');
-        }
-
-        that.current = this;
         that.sortTable(this);
       };
 
@@ -154,7 +153,6 @@
       }
 
       if (defaultSort) {
-        that.current = defaultSort;
         that.sortTable(defaultSort);
       }
     },
@@ -172,10 +170,15 @@
           sortEmpty = that.options.sortEmpty,
           sortOrder = header.getAttribute('aria-sort');
 
-      that.table.dispatchEvent(createEvent('beforeSort'));
+      if (!that.table.dispatchEvent(createEvent('beforeSort'))) return;
 
       // If updating an existing sort, direction should remain unchanged.
       if (!update) {
+        if (that.current && that.current !== header) {
+          that.current.removeAttribute('aria-sort');
+        }
+        that.current = header;
+
         if (sortOrder === 'ascending') {
           sortOrder = 'descending';
         } else if (sortOrder === 'descending') {
