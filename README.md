@@ -42,6 +42,15 @@ tablesort(el, options);
 Add the styling from [tablesort.css](tablesort.css) file to your CSS or roll with your own.
 
 
+### Sorting measurements
+
+The number extension recognizes a number followed by whitespace and a unit,
+such as `2 m`, `10 ft` or `-3.5 kg`. Use the same unit throughout a column.
+The comparison uses the numeric value without converting between units.
+
+Supported suffixes are `mm`, `cm`, `m`, `km`, `in`, `ft`, `yd`, `mi`, `mg`, `g`,
+`kg`, `lb`, `oz`, `ms`, `s`, `min`, `h`, `ml` and `l`.
+
 ### Sorting empty cells
 
 Set `sortEmpty` to `'first'` or `'last'` to keep empty values at the top or bottom of each table body in both sort directions.

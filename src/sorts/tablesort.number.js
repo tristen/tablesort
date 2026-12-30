@@ -17,7 +17,8 @@
   };
 
   Tablesort.extend('number', function(item) {
-    return item.match(/^[-+]?[£\x24Û¢´€]\d+$/) || // Whole amounts with a currency prefix
+    return /^[-+]?\d+(?:\.\d+)?\s+(?:mm|cm|m|km|in|ft|yd|mi|mg|g|kg|lb|oz|ms|s|min|h|ml|l)$/.test(item) ||
+      item.match(/^[-+]?[£\x24Û¢´€]\d+$/) || // Whole amounts with a currency prefix
       item.match(/^[-+]?[£\x24Û¢´€]?\d+\s*([,\.]\d{0,2})/) || // Prefixed currency
       item.match(/^[-+]?\d+\s*([,\.]\d{0,2})?[£\x24Û¢´€]/) || // Suffixed currency
       item.match(/^[-+]?(\d)*-?([,\.]){0,1}-?(\d)+([eE][\-+]?[\d]+)?%?$/); // Number
