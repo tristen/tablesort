@@ -105,3 +105,45 @@ tape('sorts ISO dates alongside day-first dates with surrounding whitespace', fu
   document.body.removeChild(dates);
   t.end();
 });
+
+tape('auto-detects and sorts day-first dates with two-digit years', function(t) {
+  var dates = document.createElement('table');
+  dates.innerHTML =
+    '<thead><tr><th>Date</th></tr></thead><tbody>' +
+    '<tr><td>01/05/02</td></tr>' +
+    '<tr><td>15/06/49</td></tr>' +
+    '<tr><td>25/12/20</td></tr>' +
+    '<tr><td>05/01/02</td></tr>' +
+    '<tr><td>15/06/50</td></tr>' +
+    '<tr><td>31-12-99 08:00</td></tr>' +
+    '<tr><td>31-12-99</td></tr></tbody>';
+  document.body.appendChild(dates);
+  new Tablesort(dates);
+
+  var el = dates.querySelector('th');
+  var event = document.createEvent('HTMLEvents');
+  event.initEvent('click', true, false);
+  el.dispatchEvent(event);
+
+  t.equal(dates.rows[1].cells[0].textContent, '15/06/50');
+  t.equal(dates.rows[2].cells[0].textContent, '31-12-99');
+  t.equal(dates.rows[3].cells[0].textContent, '31-12-99 08:00');
+  t.equal(dates.rows[4].cells[0].textContent, '05/01/02');
+  t.equal(dates.rows[5].cells[0].textContent, '01/05/02');
+  t.equal(dates.rows[6].cells[0].textContent, '25/12/20');
+  t.equal(dates.rows[7].cells[0].textContent, '15/06/49');
+
+  event.initEvent('click', true, false);
+  el.dispatchEvent(event);
+
+  t.equal(dates.rows[1].cells[0].textContent, '15/06/49');
+  t.equal(dates.rows[2].cells[0].textContent, '25/12/20');
+  t.equal(dates.rows[3].cells[0].textContent, '01/05/02');
+  t.equal(dates.rows[4].cells[0].textContent, '05/01/02');
+  t.equal(dates.rows[5].cells[0].textContent, '31-12-99 08:00');
+  t.equal(dates.rows[6].cells[0].textContent, '31-12-99');
+  t.equal(dates.rows[7].cells[0].textContent, '15/06/50');
+
+  document.body.removeChild(dates);
+  t.end();
+});
