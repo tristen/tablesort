@@ -108,3 +108,31 @@ tape('detects whole amounts with a currency prefix', function(t) {
   t.equal(grid.rows[3].cells[0].textContent, '$2');
   t.end();
 });
+
+tape('sorts measurements with a unit after the number', function(t) {
+  var grid = document.createElement('table');
+  grid.innerHTML = '<thead><tr><th>Length</th><th>Height</th></tr></thead>' +
+    '<tbody><tr><td>10 m</td><td>2 ft</td></tr>' +
+    '<tr><td>2 m</td><td>636.64 ft</td></tr>' +
+    '<tr><td>-3 m</td><td>10 ft</td></tr></tbody>';
+  new Tablesort(grid);
+  var headers = grid.querySelectorAll('th');
+  headers[0].click();
+  t.equal(grid.rows[1].cells[0].textContent, '-3 m');
+  t.equal(grid.rows[2].cells[0].textContent, '2 m');
+  headers[0].click();
+  t.equal(grid.rows[1].cells[0].textContent, '10 m');
+  headers[1].click();
+  t.equal(grid.rows[2].cells[1].textContent, '10 ft');
+  t.end();
+});
+
+tape('keeps labels starting with numbers in text order', function(t) {
+  var grid = document.createElement('table');
+  grid.innerHTML = '<thead><tr><th>Address</th></tr></thead>' +
+    '<tbody><tr><td>2 Main</td></tr><tr><td>10 Main</td></tr></tbody>';
+  new Tablesort(grid);
+  grid.querySelector('th').click();
+  t.equal(grid.rows[1].cells[0].textContent, '10 Main');
+  t.end();
+});
