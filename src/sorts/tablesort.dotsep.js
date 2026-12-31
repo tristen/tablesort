@@ -9,6 +9,10 @@ Tablesort.extend('dotsep', function(item) {
     ai = parseInt(i < a.length ? a[i] : '0', 10);
     bi = parseInt(i < b.length ? b[i] : '0', 10);
 
+    // Sort empty cells and text like 'n/a' below all versions
+    if (isNaN(ai)) ai = -1;
+    if (isNaN(bi)) bi = -1;
+
     if (ai === bi) continue;
     if (ai > bi) return -1;
     if (ai < bi) return 1;

@@ -48,3 +48,23 @@ tape('sorts versions with unequal segment counts', function(t) {
 
   t.end();
 });
+
+tape('sorts cells that are not versions below all versions', function(t) {
+  var versions = document.createElement('table');
+  versions.innerHTML = '<thead><tr><th data-sort-method="dotsep">Version</th></tr></thead>' +
+    '<tbody><tr><td>2.0</td></tr><tr><td></td></tr><tr><td>1.0</td></tr><tr><td>n/a</td></tr><tr><td>0.1</td></tr></tbody>';
+  new Tablesort(versions);
+
+  var order = function() {
+    return [].map.call(versions.tBodies[0].rows, function(row) {
+      return row.textContent;
+    });
+  };
+
+  versions.querySelector('th').click();
+  t.deepEqual(order(), ['', 'n/a', '0.1', '1.0', '2.0']);
+
+  versions.querySelector('th').click();
+  t.deepEqual(order().slice(0, 3), ['2.0', '1.0', '0.1']);
+  t.end();
+});
