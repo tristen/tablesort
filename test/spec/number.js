@@ -108,3 +108,29 @@ tape('detects whole amounts with a currency prefix', function(t) {
   t.equal(grid.rows[3].cells[0].textContent, '$2');
   t.end();
 });
+
+tape('sorts amounts with a currency prefix or suffix', function(t) {
+  // \uFFE5 is the fullwidth yen sign
+  ['$', '£', '€', '¢', '¥', '\uFFE5'].forEach(function(symbol) {
+    var grid = document.createElement('table');
+    grid.innerHTML = '<thead><tr><th>Prefix</th><th>Suffix</th></tr></thead>' +
+      '<tbody><tr><td>' + symbol + '1,000</td><td>1,000' + symbol + '</td></tr>' +
+      '<tr><td>' + symbol + '200</td><td>200' + symbol + '</td></tr>' +
+      '<tr><td>' + symbol + '30</td><td>30' + symbol + '</td></tr></tbody>';
+    new Tablesort(grid);
+
+    [0, 1].forEach(function(column) {
+      var header = grid.querySelectorAll('th')[column];
+      var values = function() {
+        return [1, 2, 3].map(function(row) {
+          return grid.rows[row].cells[column].textContent.replace(symbol, '');
+        }).join(' ');
+      };
+      header.click();
+      t.equal(values(), '30 200 1,000', symbol + ' ascending, ' + header.textContent);
+      header.click();
+      t.equal(values(), '1,000 200 30', symbol + ' descending, ' + header.textContent);
+    });
+  });
+  t.end();
+});
